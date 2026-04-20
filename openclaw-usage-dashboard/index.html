@@ -1,0 +1,47 @@
+  // hour chart
+  const hPts=(DATA.timeseries&&DATA.timeseries.points)||[];
+  const hb=[...Array(24)].map((_,i)=>({hour:i,tokens:0,n:0}));
+  hPts.forEach(p=>{const h=new Date(p.timestamp).getHours();hb[h].tokens+=p.totalTokens||0;hb[h].n++});
+  hb.forEach(b=>{if(b.n)b.tokens=Math.round(b.tokens/b.n)});
+  destroyChart('hourChart');
+  charts.hourChart=new Chart(document.getElementById('hourChart'),{type:'bar',data:{labels:hb.map(b=>b.hour+'h'),datasets:[{label:'Avg Tokens/turn',data:hb.map(b=>b.tokens),backgroundColor:'rgba(54,162,235,.6)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:8}}},scales:{x:{grid:{display:false}},y:{grid:{color:gc},ticks:{callback:v=>fmt(v)}}}});
+
+  // ratio chart
+  destroyChart('ratioChart');
+  if(grouped.isHour){
+    charts.ratioChart=new Chart(document.getElementById('ratioChart'),{type:'bar',data:{labels,datasets:[{label:'Avg Tokens/turn',data:gd.map(d=>d.tokens),backgroundColor:'rgba(227,179,65,.5)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:8}}},scales:{x:{grid:{display:false}},y:{grid:{color:gc},ticks:{callback:v=>fmt(v)}}}});
+  } else {
+    charts.ratioChart=new Chart(document.getElementById('ratioChart'),{type:'bar',data:{labels,datasets:[{label:'Input/Output Ratio',data:gd.map(d=>d.output>0?Math.round(d.input/d.output):0),backgroundColor:'rgba(227,179,65,.6)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:8}}},scales:{x:{grid:{display:false}},y:{grid:{color:gc},ticks:{callback:v=>v+'x'}}}}});
+  }
+
+  // log table
+  const logs=(DATA.logs&&DATA.logs.logs)||[];
+  if(logs.length){
+    let h='<table><tr><th>Time</th><th>Role</th><th>Tokens</th><th>Cost</th><th>Content</th></tr>';
+    logs.slice(0,60).forEach(l=>{
+      const ts=l.timestamp?new Date(l.timestamp).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'-';
+      const role=l.role||'-';
+      const tok=l.tokens||0;
+      const cost=l.cost||0;
+      const content=(l.content||'').slice(0,80).replace(/</g,'&lt;');
+      const rc=role==='user'?'v-purple':role==='assistant'?'v-blue':'v-yellow';
+      h+=`<tr><td>${ts}</td><td class="${rc}">${role}</td><td>${fmt(tok)}</td><td>$${cost.toFixed(4)}</td><td style="color:#8b949e;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${content}</td></tr>`;
+    });
+    h+='</table>';
+    document.getElementById('logArea').innerHTML=h;
+  }
+}
+
+function refreshData(){
+  const btn=document.querySelector('.controls button');
+  btn.textContent='⏳ Refreshing...';btn.disabled=true;
+  fetch('/refresh',{method:'POST'}).then(r=>r.json()).then(r=>{
+    if(r.ok){loadData();btn.textContent='✅ Done!';setTimeout(()=>{btn.textContent='🔄 Refresh Data';btn.disabled=false},1500)}
+    else{btn.textContent='❌ Error';setTimeout(()=>{btn.textContent='🔄 Refresh Data';btn.disabled=false},2000)}
+  }).catch(()=>{btn.textContent='❌ Error';setTimeout(()=>{btn.textContent='🔄 Refresh Data';btn.disabled=false},2000)});
+}
+
+document.getElementById('rangeSel').onchange=render;
+document.getElementById('granSel').onchange=render;
+loadData();
+</script></body></html>

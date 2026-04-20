@@ -1,0 +1,8 @@
+{
+  "port": 8765,
+  "timeZone": "",
+  "sessionKey": "main",
+  "logLimit": 200,
+  "minRefreshInterval": 60,
+  "maxLogs": 500
+}
