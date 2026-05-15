@@ -7,13 +7,14 @@ from http.server import HTTPServer, SimpleHTTPRequestHandler
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(DIR, "usage-data.json")
-PORT = 8765
 
 # Import fetch function from sibling script
 sys.path.insert(0, DIR)
-from fetch_data import fetch_data
+from fetch_data import fetch_data, load_config
 
-MIN_REFRESH_INTERVAL = 60  # seconds
+cfg = load_config()
+PORT = cfg.get("port", 8765)
+MIN_REFRESH_INTERVAL = cfg.get("minRefreshInterval", 60)  # seconds
 _last_fetch_time = 0
 
 class DashboardHandler(SimpleHTTPRequestHandler):
