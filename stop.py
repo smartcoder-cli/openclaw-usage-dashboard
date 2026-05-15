@@ -3,7 +3,12 @@ Works on Windows, macOS and Linux.
 """
 import os, sys, signal, subprocess, platform
 
-PORT = 8765
+DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, DIR)
+from fetch_data import load_config
+
+cfg = load_config()
+PORT = cfg.get("port", 8765)
 
 def find_pids_windows():
     cmd = f"netstat -ano | findstr :{PORT}"
